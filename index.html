@@ -1,0 +1,578 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>妊娠期检验检测智能分析系统</title>
+  <style>
+    :root{
+      --bg:#f3f7f6;--paper:#fff;--ink:#193a40;--muted:#657b80;--line:#dfe9e7;
+      --teal:#176f70;--teal2:#2c8c88;--teal-soft:#e9f5f3;--blue:#4d6fa8;--blue-soft:#edf1f8;
+      --green:#2e765c;--green-soft:#eaf6f0;--amber:#a76522;--amber-soft:#fff3e5;
+      --red:#a74332;--red-soft:#fdeeea;--violet:#6d5f92;--violet-soft:#f1eef8;
+      --shadow:0 10px 30px rgba(28,63,67,.08);--radius:14px
+    }
+    *{box-sizing:border-box}
+    html,body{margin:0;min-height:100%;font-family:"Microsoft YaHei","PingFang SC","Noto Sans SC",sans-serif;background:var(--bg);color:var(--ink)}
+    button,input,select{font:inherit}
+    button{cursor:pointer}
+    .app{min-height:100vh;display:flex}
+    .sidebar{position:fixed;inset:0 auto 0 0;width:228px;background:#133d43;color:#fff;display:flex;flex-direction:column;padding:22px 16px 16px;z-index:20}
+    .brand{display:flex;align-items:center;gap:11px}
+    .brand-mark{width:42px;height:42px;border-radius:12px;background:linear-gradient(145deg,#5dbbb2,#247a77);display:grid;place-items:center;box-shadow:0 8px 18px rgba(0,0,0,.16)}
+    .brand-mark svg{width:25px;height:25px}
+    .brand-name{font-size:1.02rem;font-weight:800;line-height:1.25}
+    .brand-sub{font-size:.66rem;color:#a9c8c7;margin-top:3px}
+    .version{margin:20px 0 22px;padding:8px 10px;border:1px solid rgba(255,255,255,.16);border-radius:9px;background:rgba(255,255,255,.05);display:flex;justify-content:space-between;font-size:.72rem;color:#b9d3d2}
+    .version strong{color:#fff}
+    .nav-label{font-size:.63rem;color:#83aaa9;letter-spacing:.12em;margin:0 6px 8px}
+    .nav{display:flex;flex-direction:column;gap:5px}
+    .nav-item{border:0;background:transparent;color:#c5d9d8;border-radius:10px;padding:10px 11px;display:flex;align-items:center;gap:10px;text-align:left;font-size:.78rem;line-height:1.35}
+    .nav-item svg{width:19px;height:19px;flex:0 0 19px}
+    .nav-item.active{background:#fff;color:#164d50;font-weight:750;box-shadow:0 6px 18px rgba(0,0,0,.12)}
+    .nav-item .badge{margin-left:auto;border-radius:99px;background:#cc7336;color:#fff;padding:1px 7px;font-size:.62rem}
+    .side-foot{margin-top:auto;border-top:1px solid rgba(255,255,255,.12);padding-top:14px;display:flex;align-items:center;gap:9px}
+    .avatar{width:38px;height:38px;border-radius:50%;background:#e8f4f2;color:#1e6a68;display:grid;place-items:center;font-weight:800}
+    .side-user{font-size:.76rem;font-weight:700}.side-role{font-size:.64rem;color:#9dbfbd;margin-top:2px}
+    .workspace{margin-left:228px;width:calc(100% - 228px);min-width:0}
+    .topbar{height:64px;background:rgba(255,255,255,.95);border-bottom:1px solid var(--line);display:flex;align-items:center;gap:13px;padding:0 22px;position:sticky;top:0;z-index:12}
+    .crumb{font-size:.74rem;color:var(--muted);display:flex;gap:8px}.crumb strong{color:var(--ink)}
+    .search{margin-left:auto;width:min(330px,35vw);position:relative}
+    .search input{width:100%;border:1px solid var(--line);background:#f7faf9;border-radius:9px;padding:9px 12px 9px 34px;font-size:.74rem;outline:none}
+    .search svg{position:absolute;left:11px;top:9px;width:18px;height:18px;color:#7f999d}
+    .demo-pill{border:1px solid #cfe2df;background:var(--teal-soft);color:var(--teal);padding:6px 10px;border-radius:99px;font-size:.69rem;font-weight:700;white-space:nowrap}
+    .main{padding:20px 22px 28px}
+    .view{display:none}.view.active{display:block}
+    .page-head{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin-bottom:14px}
+    .page-head h1{font-size:1.72rem;line-height:1.25;margin:0;color:#17353b;letter-spacing:-.04em}
+    .page-head p{margin:5px 0 0;font-size:.76rem;color:var(--muted);line-height:1.55}
+    .btn{border:1px solid var(--line);background:#fff;color:#35545a;border-radius:9px;padding:8px 12px;font-size:.74rem;font-weight:700;display:inline-flex;align-items:center;gap:7px}
+    .btn:hover{border-color:#92bcb6;box-shadow:0 4px 12px rgba(31,75,78,.08)}
+    .btn.primary{background:var(--teal);border-color:var(--teal);color:#fff}
+    .btn.soft{background:var(--teal-soft);border-color:#cbe3df;color:var(--teal)}
+    .btn.small{padding:6px 9px;font-size:.68rem}
+    .card{background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow)}
+    .card-head{padding:14px 16px;border-bottom:1px solid var(--line);display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+    .card-title{font-size:.9rem;font-weight:780;color:#27494f}
+    .card-sub{font-size:.68rem;color:var(--muted);line-height:1.45;margin-top:3px}
+    .card-body{padding:15px 16px}
+    .chip{display:inline-flex;align-items:center;gap:5px;padding:3px 8px;border-radius:99px;font-size:.65rem;font-weight:700;white-space:nowrap;border:1px solid transparent}
+    .chip.teal{background:var(--teal-soft);color:var(--teal);border-color:#cfe5e1}.chip.blue{background:var(--blue-soft);color:var(--blue)}
+    .chip.green{background:var(--green-soft);color:var(--green)}.chip.amber{background:var(--amber-soft);color:var(--amber)}
+    .chip.red{background:var(--red-soft);color:var(--red)}.chip.violet{background:var(--violet-soft);color:var(--violet)}
+    .kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:13px}
+    .kpi{padding:13px 15px;display:flex;align-items:center;gap:11px}
+    .kpi-icon{width:38px;height:38px;border-radius:11px;background:var(--teal-soft);color:var(--teal);display:grid;place-items:center;flex:0 0 38px}
+    .kpi-icon svg{width:20px;height:20px}.kpi-label{font-size:.66rem;color:var(--muted)}.kpi-value{font-size:1.13rem;font-weight:800;color:#1d4148;margin-top:2px}
+    .module-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+    .module-card{padding:15px;display:flex;flex-direction:column;gap:10px;overflow:hidden;position:relative}
+    .module-card::before{content:"";position:absolute;inset:0 0 auto;height:4px;background:var(--teal2)}
+    .module-card.hellp::before{background:#b65b42}.module-card.dic::before{background:#7a649e}
+    .module-top{display:flex;align-items:flex-start;gap:10px}
+    .module-icon{width:38px;height:38px;border-radius:10px;background:var(--teal-soft);color:var(--teal);display:grid;place-items:center;flex:0 0 38px}
+    .module-card.hellp .module-icon{background:var(--red-soft);color:var(--red)}.module-card.dic .module-icon{background:var(--violet-soft);color:var(--violet)}
+    .module-icon svg{width:20px;height:20px}.module-name{font-size:.06rem}.module-name strong{font-size:.82rem;color:#24464d}
+    .module-tag{margin-left:auto}
+    .module-desc{font-size:.68rem;color:var(--muted);line-height:1.55;min-height:42px}
+    .summary-line{border:1px solid var(--line);border-radius:9px;background:#fbfdfc;padding:8px 10px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+    .summary-line span{font-size:.68rem;color:var(--muted)}.summary-line strong{font-size:.86rem;color:#234a50}
+    .mini-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+    .mini-stat{border-radius:8px;background:#f7faf9;padding:7px 8px;font-size:.64rem;color:var(--muted)}
+    .mini-stat strong{display:block;color:#294d53;font-size:.74rem;margin-top:2px}
+    .module-card .btn{margin-top:auto;justify-content:center}
+    .business-subnav{display:flex;gap:5px;padding:4px;margin-bottom:12px;border:1px solid var(--line);border-radius:9px;background:#f3f7f6;width:max-content;max-width:100%;overflow:auto}
+    .business-subnav button{border:0;border-radius:7px;background:transparent;padding:6px 11px;font:inherit;font-size:.7rem;color:var(--muted);white-space:nowrap}
+    .business-subnav button.active{background:#fff;color:var(--teal);font-weight:750;box-shadow:0 1px 4px rgba(0,0,0,.07)}
+    .pipeline{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+    .pipeline-step{border:1px solid var(--line);border-radius:10px;background:#fbfdfc;padding:10px;position:relative}
+    .pipeline-step::after{content:"→";position:absolute;right:-8px;top:50%;transform:translateY(-50%);color:#8ba5a2;font-size:.8rem}
+    .pipeline-step:last-child::after{display:none}
+    .pipeline-step span{display:block;font-size:.62rem;color:var(--muted)}
+    .pipeline-step strong{display:block;margin-top:3px;font-size:.78rem;color:#274b51}
+    .queue-row{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:9px;align-items:center;border:1px solid var(--line);border-radius:9px;background:#fff;padding:9px 10px}
+    .queue-main{font-size:.72rem;line-height:1.45;color:#456068}.queue-main strong{display:block;color:#284b51;font-size:.77rem}
+    .two-col{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(300px,.75fr);gap:12px;align-items:start}
+    .three-col{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+    .patient-strip{padding:12px 15px;margin-bottom:11px;display:flex;align-items:center;gap:12px}
+    .patient-avatar{width:42px;height:42px;border-radius:12px;background:var(--teal-soft);color:var(--teal);display:grid;place-items:center;font-weight:800}
+    .patient-main{font-size:.85rem;font-weight:800;color:#24464d}
+    .patient-meta{font-size:.68rem;color:var(--muted);margin-top:3px;line-height:1.45}
+    .patient-actions{margin-left:auto;display:flex;gap:7px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
+    .form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+    .field{display:flex;flex-direction:column;gap:4px;font-size:.65rem;color:var(--muted);font-weight:650}
+    .field input,.field select{border:1px solid #d6e3e1;border-radius:8px;background:#fff;padding:8px 9px;font-size:.76rem;color:var(--ink);outline:none;min-width:0}
+    .field input:focus,.field select:focus{border-color:#8fb8b5;box-shadow:0 0 0 2px rgba(39,125,126,.08)}
+    .field.wide{grid-column:1/-1}
+    .form-actions{display:flex;justify-content:flex-end;gap:7px;margin-top:12px}
+    .result-hero{background:linear-gradient(145deg,#f8fcfb,#edf7f4);border:1px solid #d5e9e5;border-radius:12px;padding:15px}
+    .result-status{display:flex;align-items:center;gap:7px;font-size:.7rem;color:var(--muted)}
+    .risk-ring{width:126px;height:126px;border-radius:50%;display:grid;place-items:center;margin:13px auto;background:conic-gradient(var(--teal2) 0 68%,#dfeae7 68% 100%);position:relative}
+    .risk-ring::before{content:"";position:absolute;inset:11px;border-radius:50%;background:#fff}
+    .risk-ring-content{position:relative;text-align:center}.risk-ring-content strong{display:block;font-size:1.55rem;color:#19484c}.risk-ring-content span{font-size:.62rem;color:var(--muted)}
+    .result-title{text-align:center;font-size:1rem;font-weight:800;color:#21464c}
+    .result-note{text-align:center;font-size:.68rem;line-height:1.55;color:var(--muted);margin-top:4px}
+    .bars{display:flex;flex-direction:column;gap:9px;margin-top:13px}
+    .bar-row{display:grid;grid-template-columns:112px 1fr 42px;gap:8px;align-items:center;font-size:.66rem;color:#456168}
+    .bar-track{height:8px;background:#e8f0ee;border-radius:99px;overflow:hidden}.bar-fill{height:100%;border-radius:99px;background:var(--teal2)}
+    .bar-fill.amber{background:#c98242}.bar-fill.violet{background:#7a649e}
+    .evidence-list{display:flex;flex-direction:column;gap:7px}
+    .evidence-row{border:1px solid var(--line);border-left:4px solid var(--teal2);border-radius:9px;background:#fbfdfc;padding:9px 10px;display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+    .evidence-row.warn{border-left-color:#b65b42;background:#fff9f6}.evidence-row.watch{border-left-color:#c98242;background:#fffaf4}
+    .evidence-main{font-size:.7rem;line-height:1.5;color:#496267}.evidence-main strong{display:block;color:#284a50;font-size:.76rem;margin-bottom:2px}
+    .data-table{width:100%;border-collapse:collapse}.data-table th,.data-table td{padding:8px 9px;border-bottom:1px solid #e8efee;text-align:left;font-size:.69rem}
+    .data-table th{font-size:.64rem;background:#f7faf9;color:#6b7f83;font-weight:700}.data-table td strong{color:#24474e}
+    .score-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+    .score-item{border:1px solid var(--line);border-radius:9px;padding:9px 10px;background:#fbfdfc}
+    .score-item span{display:block;font-size:.63rem;color:var(--muted)}.score-item strong{display:block;font-size:.84rem;color:#254b51;margin-top:3px}
+    .timeline-svg{width:100%;height:150px;display:block;background:#fbfdfc;border:1px solid var(--line);border-radius:9px}
+    .notice{margin-top:12px;border:1px solid #e7d7c6;background:#fff8f0;border-radius:10px;padding:9px 11px;font-size:.67rem;color:#7c5a3b;line-height:1.55}
+    .report-modal{position:fixed;inset:0;background:rgba(16,41,45,.42);backdrop-filter:blur(2px);display:none;align-items:center;justify-content:center;padding:24px;z-index:60}
+    .report-modal.show{display:flex}
+    .report-dialog{width:min(720px,94vw);max-height:88vh;background:#fff;border-radius:16px;box-shadow:0 24px 70px rgba(0,0,0,.24);overflow:auto}
+    .report-head{padding:18px 20px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:12px}
+    .report-head h2{margin:0;font-size:1.15rem;color:#1b4147}.report-head p{margin:5px 0 0;color:var(--muted);font-size:.7rem}
+    .icon-btn{width:34px;height:34px;border:1px solid var(--line);background:#fff;border-radius:9px;display:grid;place-items:center;color:#536a6f}
+    .report-body{padding:18px 20px;line-height:1.7;font-size:.76rem;color:#405b60}
+    .report-body h3{font-size:.85rem;color:#23464d;margin:16px 0 6px}.report-body h3:first-child{margin-top:0}
+    .report-foot{padding:13px 20px 18px;border-top:1px solid var(--line);display:flex;justify-content:flex-end;gap:8px}
+    .toast{position:fixed;right:22px;bottom:20px;background:#173f45;color:#fff;border-radius:9px;padding:9px 13px;font-size:.72rem;opacity:0;transform:translateY(8px);transition:.2s;z-index:70;pointer-events:none}
+    .toast.show{opacity:1;transform:none}
+    .disclaimer{font-size:.64rem;color:var(--muted);line-height:1.55;margin-top:12px}
+    .model-meta{display:flex;gap:6px;flex-wrap:wrap;margin-top:9px}
+    .tag{border:1px solid var(--line);border-radius:99px;background:#f7faf9;color:#60777b;padding:2px 7px;font-size:.61rem}
+    .hidden{display:none!important}
+    .mobile-menu{display:none}
+    @media(max-width:980px){
+      .sidebar{transform:translateX(-105%);transition:.2s;box-shadow:20px 0 50px rgba(0,0,0,.2)}.sidebar.open{transform:none}
+      .workspace{margin-left:0;width:100%}.mobile-menu{display:grid}.topbar{padding:0 12px}.search{display:none}
+      .main{padding:15px 12px 24px}.module-grid,.kpis{grid-template-columns:1fr}.two-col{grid-template-columns:1fr}.three-col{grid-template-columns:1fr}.pipeline{grid-template-columns:1fr 1fr}.pipeline-step:nth-child(2)::after{display:none}
+    }
+    @media(max-width:620px){.page-head{align-items:flex-start;flex-direction:column}.form-grid,.score-grid{grid-template-columns:1fr}.patient-strip{align-items:flex-start;flex-wrap:wrap}.patient-actions{margin-left:0;justify-content:flex-start}.card-head{flex-direction:column}.report-dialog{width:96vw}.main{padding:12px 9px 20px}}
+  </style>
+</head>
+<body>
+  <svg xmlns="http://www.w3.org/2000/svg" style="display:none">
+    <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3.2 19 6.7v5.5c0 4.1-2.8 7.5-7 8.8-4.2-1.3-7-4.7-7-8.8V6.7L12 3.2Z"/><path d="M8.2 12.2h2l1.2-3 1.8 5 1.3-2h1.8"/></symbol>
+    <symbol id="i-grid" viewBox="0 0 24 24"><rect x="4" y="4" width="6" height="6" rx="1"/><rect x="14" y="4" width="6" height="6" rx="1"/><rect x="4" y="14" width="6" height="6" rx="1"/><rect x="14" y="14" width="6" height="6" rx="1"/></symbol>
+    <symbol id="i-predict" viewBox="0 0 24 24"><path d="M4 18V6M4 18h16"/><path d="m7 14 3-4 3 2 4-5"/><circle cx="17" cy="7" r="1.4"/></symbol>
+    <symbol id="i-lab" viewBox="0 0 24 24"><path d="M9 4h6M10 4v5l-5 9a2 2 0 0 0 1.8 3h10.4A2 2 0 0 0 19 18l-5-9V4"/><path d="M8 14h8"/></symbol>
+    <symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 3.5 21 20H3L12 3.5Z"/><path d="M12 9v5M12 17.2h.01"/></symbol>
+    <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.4"/><path d="M5.5 20c.5-4 2.7-6.1 6.5-6.1s6 2.1 6.5 6.1"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.8" cy="10.8" r="6.3"/><path d="m16 16 4 4"/></symbol>
+    <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 6.5h16M4 12h16M4 17.5h16"/></symbol>
+    <symbol id="i-file" viewBox="0 0 24 24"><path d="M6 3.5h8l4 4v13H6z"/><path d="M14 3.5v4h4M8.5 12h7M8.5 15.5h7"/></symbol>
+    <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 10.7v5.5M12 7.6h.01"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.2 4.1L19 7.3"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3 2"/></symbol>
+  </svg>
+
+  <div class="app">
+    <aside class="sidebar" id="sidebar">
+      <div class="brand">
+        <div class="brand-mark"><svg class="icon"><use href="#i-shield"></use></svg></div>
+        <div><div class="brand-name">妊娠期检验检测</div><div class="brand-sub">智能分析系统 · 检验科</div></div>
+      </div>
+      <div class="version"><span>模型原型</span><strong>V0.1 Demo</strong></div>
+      <div class="nav-label">分析工作区</div>
+      <nav class="nav">
+        <button class="nav-item active" data-view="dashboard"><svg class="icon"><use href="#i-grid"></use></svg><span>检验检测工作台</span></button>
+        <button class="nav-item" data-view="dc" data-group="dc"><svg class="icon"><use href="#i-lab"></use></svg><span>质控和检验数据生成</span><span class="badge">18</span></button>
+        <button class="nav-item" data-view="lab" data-group="lab"><svg class="icon"><use href="#i-file"></use></svg><span>检验报告审核及发布</span><span class="badge">3</span></button>
+        <button class="nav-item" data-view="gdm" data-group="personal"><svg class="icon"><use href="#i-predict"></use></svg><span>个性化分析与报告</span><span class="badge">3</span></button>
+      </nav>
+      <div class="side-foot"><div class="avatar">林</div><div><div class="side-user">林医生</div><div class="side-role">检验科 · 演示账号</div></div></div>
+    </aside>
+
+    <section class="workspace">
+      <header class="topbar">
+        <button class="icon-btn mobile-menu" onclick="toggleSidebar()" aria-label="打开导航"><svg class="icon"><use href="#i-menu"></use></svg></button>
+        <div class="crumb"><span>检验科</span><span>/</span><strong id="crumb">检验检测工作台</strong></div>
+        <label class="search"><svg class="icon"><use href="#i-search"></use></svg><input id="globalSearch" placeholder="搜索演示患者或检测编号"></label>
+        <span class="demo-pill">演示数据 · 辅助决策</span>
+      </header>
+
+      <main class="main">
+        <section class="view active" id="view-dashboard">
+          <div class="page-head">
+            <div><h1>妊娠期检验检测智能分析系统</h1><p>整合孕早期代谢信息、常规实验室指标与临床风险，为妊娠期高风险疾病提供辅助分析。</p></div>
+          </div>
+          <div class="kpis">
+            <div class="card kpi"><div class="kpi-icon"><svg class="icon"><use href="#i-predict"></use></svg></div><div><div class="kpi-label">GDM 亚型预测</div><div class="kpi-value">高风险 · 2 例</div></div></div>
+            <div class="card kpi"><div class="kpi-icon" style="background:var(--red-soft);color:var(--red)"><svg class="icon"><use href="#i-lab"></use></svg></div><div><div class="kpi-label">HELLP 实验室支持</div><div class="kpi-value">疑似 · 1 例</div></div></div>
+            <div class="card kpi"><div class="kpi-icon" style="background:var(--violet-soft);color:var(--violet)"><svg class="icon"><use href="#i-alert"></use></svg></div><div><div class="kpi-label">DIC 高风险</div><div class="kpi-value">需关注 · 1 例</div></div></div>
+          </div>
+          <div class="module-grid">
+            <article class="card module-card">
+              <div class="module-top"><div class="module-icon"><svg class="icon"><use href="#i-lab"></use></svg></div><div class="module-name"><strong>质控和检验数据生成</strong><div class="card-sub">临床数据 · 检验设备 · 数据质控</div></div><span class="chip teal module-tag">上游模块</span></div>
+              <div class="module-desc">统一查看检测任务、LIS 接口、分析仪、样本信息及检验前/中/后质控状态。</div>
+              <div class="summary-line"><span>待完成 + 待人工入录</span><strong>507 条</strong></div>
+              <div class="mini-grid"><div class="mini-stat">已完成并导入<strong>2,479 条</strong></div><div class="mini-stat">质控通过<strong>2,468 条</strong></div></div>
+              <button class="btn primary" onclick="showView('dc')">进入数据与质控工作台</button>
+            </article>
+            <article class="card module-card hellp">
+              <div class="module-top"><div class="module-icon"><svg class="icon"><use href="#i-file"></use></svg></div><div class="module-name"><strong>检验报告审核及发布</strong><div class="card-sub">自动审核 · 人工审核 · 特殊发布</div></div><span class="chip red module-tag">报告流程</span></div>
+              <div class="module-desc">汇总自动审核及发布、需人工审核和需特殊发布的检验报告，支持逐份查看与处理。</div>
+              <div class="summary-line"><span>当前检验报告</span><strong>6 份</strong></div>
+              <div class="mini-grid"><div class="mini-stat">需人工审核<strong>3 份</strong></div><div class="mini-stat">特殊发布<strong>1 份</strong></div></div>
+              <button class="btn primary" onclick="showView('lab')">进入审核发布工作台</button>
+            </article>
+            <article class="card module-card dic">
+              <div class="module-top"><div class="module-icon"><svg class="icon"><use href="#i-predict"></use></svg></div><div class="module-name"><strong>个性化分析与报告</strong><div class="card-sub">GDM 预测 · HELLP 诊断 · DIC 风险</div></div><span class="chip violet module-tag">模型分析</span></div>
+              <div class="module-desc">在质控完成的检验数据基础上，提供三类妊娠期高风险疾病的个体化模型分析。</div>
+              <div class="summary-line"><span>当前分析任务</span><strong>3 类模型</strong></div>
+              <div class="mini-grid"><div class="mini-stat">GDM 高风险<strong>2 例</strong></div><div class="mini-stat">HELLP / DIC<strong>各 1 例</strong></div></div>
+              <button class="btn primary" onclick="showView('gdm')">进入个性化分析工作台</button>
+            </article>
+          </div>
+          <div class="notice">本系统为妊娠期检验检测辅助决策原型。所有患者、检验结果和模型输出均为虚构演示数据，不构成临床诊断、治疗或急诊处置建议。最终判断须由具备资质的临床与检验专业人员结合完整病历完成。</div>
+        </section>
+
+        <section class="view" id="view-dc">
+          <div class="page-head"><div><h1>质控和检验数据生成</h1><p>覆盖检验数据生成、导入、质控评价及进入报告审核前的完整数据准备链路。</p></div><button class="btn small" onclick="showView('dashboard')">返回工作台</button></div>
+          <div class="card" style="margin-bottom:12px"><div class="card-head"><div><div class="card-title">检验数据链路</div><div class="card-sub">当前批次 DEMO-2026-1207</div></div><span class="chip green">链路运行中</span></div><div class="card-body pipeline">
+            <div class="pipeline-step"><span>01 · 数据生成</span><strong>500 条待完成</strong></div>
+            <div class="pipeline-step"><span>02 · 数据导入</span><strong>2,479 条自动导入</strong></div>
+            <div class="pipeline-step"><span>03 · 数据质控</span><strong>2,468 条通过</strong></div>
+            <div class="pipeline-step"><span>04 · 报告流转</span><strong>18 条需人工处理</strong></div>
+          </div></div>
+          <div class="two-col">
+            <div class="card">
+              <div class="card-head"><div><div class="card-title">数据生成与导入状态</div><div class="card-sub">点击状态查看演示队列</div></div><span class="chip amber">507 条待处理</span></div>
+              <div class="card-body evidence-list">
+                <button class="evidence-row" onclick="openQueue('待完成及人工入录',['待完成检测任务 500 条','待人工入录 7 条','主要问题：匹配度 3 条、信息充足 2 条、数值异常 2 条'])" style="font:inherit;text-align:left"><div class="evidence-main"><strong>待完成 / 待人工入录</strong>检查任务与人工入录统一查看。</div><span class="chip amber">507</span></button>
+                <button class="evidence-row" onclick="openQueue('已完成并自动导入',['自动导入 2,479 条','数据来源：LIS 接口、分析仪、患者端上传','字段映射、单位与记录完整性校验通过'])" style="font:inherit;text-align:left"><div class="evidence-main"><strong>已完成并自动导入</strong>字段映射、单位与记录完整性通过。</div><span class="chip green">2,479</span></button>
+                <button class="evidence-row warn" onclick="openQueue('设备与接口状态',['LIS 接口：白天运行正常，夜间维护窗口待确认','生化分析仪 A-02：运行正常','患者端上传服务：运行正常','试剂量：可测试约 1,240 人次'])" style="font:inherit;text-align:left"><div class="evidence-main"><strong>设备与接口状态</strong>LIS、分析仪、患者上传与试剂量。</div><span class="chip teal">查看</span></button>
+              </div>
+            </div>
+            <div class="card">
+              <div class="card-head"><div><div class="card-title">质控评估摘要</div><div class="card-sub">检验前 / 检验中 / 检验后</div></div><span class="chip red">18 条待处理</span></div>
+              <div class="card-body evidence-list">
+                <div class="evidence-row watch"><div class="evidence-main"><strong>检验前质控 · 7 条</strong>溶血、送检时间、样本接收条件。</div><span class="chip amber">7</span></div>
+                <div class="evidence-row watch"><div class="evidence-main"><strong>检验中质控 · 7 条</strong>室内质控、仪器、试剂与检测方法。</div><span class="chip amber">7</span></div>
+                <div class="evidence-row watch"><div class="evidence-main"><strong>检验后质控 · 4 条</strong>报告信息完整性与审核时限。</div><span class="chip amber">4</span></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="view" id="view-lab">
+          <div class="page-head"><div><h1>检验报告审核及发布</h1><p>在质控和检验数据生成完成后，对检验报告进行自动审核、人工审核及发布管理。</p></div><button class="btn small" onclick="showView('dashboard')">返回工作台</button></div>
+          <div class="kpis">
+            <div class="card kpi"><div class="kpi-icon"><svg class="icon"><use href="#i-check"></use></svg></div><div><div class="kpi-label">自动审核及发布</div><div class="kpi-value">2 份</div></div></div>
+            <div class="card kpi"><div class="kpi-icon" style="background:var(--amber-soft);color:var(--amber)"><svg class="icon"><use href="#i-user"></use></svg></div><div><div class="kpi-label">需人工审核</div><div class="kpi-value">3 份</div></div></div>
+            <div class="card kpi"><div class="kpi-icon" style="background:var(--red-soft);color:var(--red)"><svg class="icon"><use href="#i-alert"></use></svg></div><div><div class="kpi-label">需特殊发布</div><div class="kpi-value">1 份</div></div></div>
+          </div>
+          <div class="two-col">
+            <div class="card"><div class="card-head"><div><div class="card-title">检验报告队列</div><div class="card-sub">演示报告按处理状态汇总</div></div><span class="chip teal">6 份</span></div><div class="card-body evidence-list">
+              <button class="evidence-row" onclick="openQueue('自动审核及发布',['王*玲 · 75g OGTT 检验报告 · 全自动导入','赵*宁 · HbA1c 检验报告 · 人工录入后通过','系统已核对字段映射、结果、参考范围与质控信息'])" style="font:inherit;text-align:left"><div class="evidence-main"><strong>自动审核及发布 · 2 份</strong>全自动导入或人工录入后自动复核通过。</div><span class="chip green">可查看</span></button>
+              <button class="evidence-row warn" onclick="openQueue('需人工审核',['武*琪 · 75g OGTT 检验报告','许*洁 · 葡萄糖检验报告','马*婷 · HbA1c 检验报告','涉及标本送检时间、质控信息及报告完整性'])" style="font:inherit;text-align:left"><div class="evidence-main"><strong>需人工审核 · 3 份</strong>报告进入人工判断与审核意见填写。</div><span class="chip amber">待审核</span></button>
+              <button class="evidence-row warn" onclick="openQueue('需特殊发布',['王*玲 · 急诊 OGTT 检验报告','特殊原因：临床需尽快获取正式报告','审核通过后进入紧急发布流程'])" style="font:inherit;text-align:left"><div class="evidence-main"><strong>需特殊发布 · 1 份</strong>需紧急发布或暂缓发布的检验报告。</div><span class="chip red">发布管理</span></button>
+            </div></div>
+            <div class="card"><div class="card-head"><div><div class="card-title">发布规则</div><div class="card-sub">发布机制与边界提示</div></div></div><div class="card-body evidence-list">
+              <div class="evidence-row"><div class="evidence-main"><strong>发布时间</strong>支持立即发布或选择时间暂缓发布。</div><span class="chip blue">时间</span></div>
+              <div class="evidence-row"><div class="evidence-main"><strong>发布对象</strong>支持仅医生、仅患者或医生和患者同步。</div><span class="chip blue">对象</span></div>
+              <div class="evidence-row"><div class="evidence-main"><strong>发布前条件</strong>报告须先完成自动或人工审核，特殊发布须填写原因。</div><span class="chip amber">必填</span></div>
+              <div class="notice" style="margin-top:0">发布动作、时间与对象均为演示流程，正式系统需接入院内权限和审计机制。</div>
+            </div></div>
+          </div>
+        </section>
+
+        <section class="view" id="view-gdm">
+          <div class="page-head"><div><h1>个性化分析与报告</h1><p>基于已完成质控的检验数据开展个体化风险预测、实验室诊断支持与报告生成。</p></div><button class="btn small" onclick="showView('dashboard')">返回工作台</button></div>
+          <div class="business-subnav"><button class="active" onclick="showView('gdm')">GDM 亚型预测</button><button onclick="showView('hellp')">HELLP 实验室诊断</button><button onclick="showView('dic')">HELLP 并发症 DIC</button></div>
+          <div class="card patient-strip"><div class="patient-avatar">周</div><div><div class="patient-main">周*琪 <span class="chip amber">初筛高风险</span><span class="chip teal">演示病例</span></div><div class="patient-meta">G1P0 · 孕 12+2 周 · 门诊 · 检测编号 GDM-2026-0018 · BMI 26.8</div></div><div class="patient-actions"><button class="btn small" onclick="toast('演示数据：患者切换功能')">切换病例</button><button class="btn primary small" onclick="openReport('gdm')"><svg class="icon"><use href="#i-file"></use></svg>生成辅助报告</button></div></div>
+          <div class="two-col">
+            <div class="card">
+              <div class="card-head"><div><div class="card-title">孕早期输入指标</div><div class="card-sub">修改数值后可重新运行演示模型</div></div><span class="chip blue">输入 6 项</span></div>
+              <div class="card-body">
+                <div class="form-grid">
+                  <label class="field">空腹血糖 FPG<input id="gdmFpg" type="number" min="3" max="12" step="0.1" value="5.1"><span>mmol/L</span></label>
+                  <label class="field">甘油三酯 TG<input id="gdmTg" type="number" min="0.3" max="8" step="0.1" value="2.4"><span>mmol/L</span></label>
+                  <label class="field">BMI<input id="gdmBmi" type="number" min="15" max="45" step="0.1" value="26.8"><span>kg/m²</span></label>
+                  <label class="field">HDL-C<input id="gdmHdl" type="number" min="0.3" max="3" step="0.01" value="1.08"><span>mmol/L</span></label>
+                  <label class="field">既往 GDM / 巨大儿<select id="gdmHistory"><option value="0">无</option><option value="1" selected>有</option></select></label>
+                  <label class="field">多囊卵巢综合征<select id="gdmPcos"><option value="0" selected>无</option><option value="1">有</option></select></label>
+                </div>
+                <div class="form-actions"><button class="btn small" onclick="resetGdm()">恢复演示值</button><button class="btn primary small" onclick="runGdm()">运行风险预测</button></div>
+                <div class="model-meta"><span class="tag">模型版本 Demo-GDM-0.1</span><span class="tag">输出仅供辅助</span><span class="tag">演示权重</span></div>
+              </div>
+            </div>
+            <div class="card">
+              <div class="card-head"><div><div class="card-title">风险预测结果</div><div class="card-sub">风险与亚型均为演示模型输出</div></div><span class="chip amber" id="gdmRiskChip">高风险</span></div>
+              <div class="card-body">
+                <div class="result-hero">
+                  <div class="result-status">综合风险概率 <span class="chip teal">需结合临床复核</span></div>
+                  <div class="risk-ring" id="gdmRing"><div class="risk-ring-content"><strong id="gdmRiskValue">72%</strong><span>高风险</span></div></div>
+                  <div class="result-title" id="gdmMainType">胰岛素抵抗主导型</div>
+                  <div class="result-note">建议结合 OGTT、既往孕产史与临床风险因素进一步评估。</div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="three-col" style="margin-top:12px">
+            <div class="card"><div class="card-head"><div><div class="card-title">亚型概率</div><div class="card-sub">输出为模型辅助分层</div></div></div><div class="card-body bars">
+              <div class="bar-row"><span>胰岛素抵抗型</span><div class="bar-track"><div class="bar-fill" id="gdmBar1" style="width:72%"></div></div><strong id="gdmPct1">72%</strong></div>
+              <div class="bar-row"><span>糖脂代谢混合型</span><div class="bar-track"><div class="bar-fill amber" id="gdmBar2" style="width:21%"></div></div><strong id="gdmPct2">21%</strong></div>
+              <div class="bar-row"><span>β细胞功能不足型</span><div class="bar-track"><div class="bar-fill violet" id="gdmBar3" style="width:7%"></div></div><strong id="gdmPct3">7%</strong></div>
+            </div></div>
+            <div class="card"><div class="card-head"><div><div class="card-title">主要贡献因素</div><div class="card-sub">演示模型的可解释性结果</div></div></div><div class="card-body evidence-list">
+              <div class="evidence-row"><div class="evidence-main"><strong>空腹血糖</strong>5.1 mmol/L，处于妊娠期关注区间。</div><span class="chip amber">↑ 影响</span></div>
+              <div class="evidence-row"><div class="evidence-main"><strong>甘油三酯与 BMI</strong>TG 2.4 mmol/L、BMI 26.8，共同支持胰岛素抵抗表型。</div><span class="chip amber">↑ 影响</span></div>
+              <div class="evidence-row"><div class="evidence-main"><strong>既往风险史</strong>既往 GDM / 巨大儿史，提高模型风险分层。</div><span class="chip red">高风险</span></div>
+            </div></div>
+            <div class="card"><div class="card-head"><div><div class="card-title">后续建议</div><div class="card-sub">辅助流程建议</div></div></div><div class="card-body evidence-list">
+              <div class="evidence-row"><div class="evidence-main"><strong>优先完成 OGTT</strong>结合孕周与院内流程，确认糖代谢状态。</div><span class="chip teal">建议</span></div>
+              <div class="evidence-row"><div class="evidence-main"><strong>分层随访</strong>记录体重、血脂与家庭血糖监测信息。</div><span class="chip green">随访</span></div>
+              <div class="evidence-row"><div class="evidence-main"><strong>模型边界</strong>未纳入遗传、饮食和社会因素，不能替代临床诊断。</div><span class="chip blue">说明</span></div>
+            </div></div>
+          </div>
+        </section>
+
+        <section class="view" id="view-hellp">
+          <div class="page-head"><div><h1>个性化分析与报告</h1><p>基于血常规与生化全套形成实验室证据链，辅助识别溶血、肝酶升高和低血小板表现。</p></div><button class="btn small" onclick="showView('dashboard')">返回工作台</button></div>
+          <div class="business-subnav"><button onclick="showView('gdm')">GDM 亚型预测</button><button class="active" onclick="showView('hellp')">HELLP 实验室诊断</button><button onclick="showView('dic')">HELLP 并发症 DIC</button></div>
+          <div class="card patient-strip"><div class="patient-avatar" style="background:var(--red-soft);color:var(--red)">孙</div><div><div class="patient-main">孙*芳 <span class="chip red">实验室疑似 HELLP</span><span class="chip teal">演示病例</span></div><div class="patient-meta">G3P2 · 孕 33+4 周 · 急诊留观 · 检测编号 HELLP-2026-0009 · 血压 156/102 mmHg</div></div><div class="patient-actions"><button class="btn small" onclick="toast('演示数据：已标记需要临床复核')">标记复核</button><button class="btn primary small" onclick="openReport('hellp')"><svg class="icon"><use href="#i-file"></use></svg>生成辅助报告</button></div></div>
+          <div class="two-col">
+            <div class="card">
+              <div class="card-head"><div><div class="card-title">实验室指标</div><div class="card-sub">修改数值后可重新运行演示规则</div></div><span class="chip red">生化 + 血常规</span></div>
+              <div class="card-body">
+                <div class="form-grid">
+                  <label class="field">血小板 PLT<input id="hellpPlt" type="number" min="5" max="500" step="1" value="82"><span>×10⁹/L</span></label>
+                  <label class="field">AST<input id="hellpAst" type="number" min="5" max="1000" step="1" value="112"><span>U/L</span></label>
+                  <label class="field">ALT<input id="hellpAlt" type="number" min="5" max="1000" step="1" value="78"><span>U/L</span></label>
+                  <label class="field">LDH<input id="hellpLdh" type="number" min="80" max="2500" step="1" value="620"><span>U/L</span></label>
+                  <label class="field">总胆红素<input id="hellpBili" type="number" min="1" max="300" step="0.1" value="42"><span>μmol/L</span></label>
+                  <label class="field">触珠蛋白<input id="hellpHapto" type="number" min="0" max="4" step="0.01" value="0.22"><span>g/L</span></label>
+                </div>
+                <div class="form-actions"><button class="btn small" onclick="resetHellp()">恢复演示值</button><button class="btn primary small" onclick="runHellp()">重新判读</button></div>
+              </div>
+            </div>
+            <div class="card">
+              <div class="card-head"><div><div class="card-title">实验室诊断支持</div><div class="card-sub">不替代临床诊断</div></div><span class="chip red" id="hellpStatus">完全型表现</span></div>
+              <div class="card-body">
+                <div class="result-hero" style="background:linear-gradient(145deg,#fff9f6,#fdf0eb);border-color:#ebd4c9">
+                  <div class="result-status">辅助判读 <span class="chip red">需尽快临床复核</span></div>
+                  <div class="result-title" id="hellpDiagnosis" style="font-size:1.2rem;margin-top:22px">HELLP 综合征实验室诊断支持</div>
+                  <div class="result-note" id="hellpRule">溶血、肝酶升高、低血小板三项核心证据同时存在。</div>
+                  <div class="score-grid" style="margin-top:14px"><div class="score-item"><span>核心项符合</span><strong id="hellpCore">3 / 3</strong></div><div class="score-item"><span>溶血支持指标</span><strong id="hellpHemolysis">强支持</strong></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="card" style="margin-top:12px"><div class="card-head"><div><div class="card-title">诊断证据链</div><div class="card-sub">按溶血、肝脏、血小板三个维度展示</div></div><span class="chip amber">全部为演示阈值</span></div><div class="card-body evidence-list">
+            <div class="evidence-row warn" id="hellpEvidencePlt"><div class="evidence-main"><strong>低血小板</strong><span id="hellpEvidencePltText">PLT 82 ×10⁹/L；低于演示参考阈值。</span></div><span class="chip red">符合</span></div>
+            <div class="evidence-row warn" id="hellpEvidenceLiver"><div class="evidence-main"><strong>肝酶升高</strong><span id="hellpEvidenceLiverText">AST 112 U/L、ALT 78 U/L，均高于演示参考阈值。</span></div><span class="chip red">符合</span></div>
+            <div class="evidence-row warn" id="hellpEvidenceHemo"><div class="evidence-main"><strong>溶血证据</strong><span id="hellpEvidenceHemoText">LDH 620 U/L、总胆红素 42 μmol/L，触珠蛋白降低。</span></div><span class="chip red">符合</span></div>
+          </div></div>
+        </section>
+
+        <section class="view" id="view-dic">
+          <div class="page-head"><div><h1>个性化分析与报告</h1><p>基于血小板、凝血功能、纤溶指标和临床状态，形成连续风险监测与预警。</p></div><button class="btn small" onclick="showView('dashboard')">返回工作台</button></div>
+          <div class="business-subnav"><button onclick="showView('gdm')">GDM 亚型预测</button><button onclick="showView('hellp')">HELLP 实验室诊断</button><button class="active" onclick="showView('dic')">HELLP 并发症 DIC</button></div>
+          <div class="card patient-strip"><div class="patient-avatar" style="background:var(--violet-soft);color:var(--violet)">孙</div><div><div class="patient-main">孙*芳 <span class="chip violet">DIC 高风险</span><span class="chip teal">演示病例</span></div><div class="patient-meta">HELLP 留观患者 · 当前血小板 82 ×10⁹/L · 纤维蛋白原下降 · D-二聚体升高</div></div><div class="patient-actions"><button class="btn small" onclick="toast('演示数据：已加入 6 小时复测计划')">加入复测</button><button class="btn primary small" onclick="openReport('dic')"><svg class="icon"><use href="#i-file"></use></svg>生成辅助报告</button></div></div>
+          <div class="two-col">
+            <div class="card">
+              <div class="card-head"><div><div class="card-title">风险输入</div><div class="card-sub">实验室指标与临床状态组合评估</div></div><span class="chip violet">动态风险</span></div>
+              <div class="card-body">
+                <div class="form-grid">
+                  <label class="field">血小板 PLT<input id="dicPlt" type="number" value="82" min="5" max="500"><span>×10⁹/L</span></label>
+                  <label class="field">PT<input id="dicPt" type="number" value="17.8" min="8" max="60" step="0.1"><span>秒</span></label>
+                  <label class="field">APTT<input id="dicAptt" type="number" value="48" min="15" max="120"><span>秒</span></label>
+                  <label class="field">纤维蛋白原<input id="dicFib" type="number" value="1.3" min="0.1" max="8" step="0.1"><span>g/L</span></label>
+                  <label class="field">D-二聚体<input id="dicDdimer" type="number" value="8.6" min="0" max="50" step="0.1"><span>mg/L FEU</span></label>
+                  <label class="field">FDP<input id="dicFdp" type="number" value="32" min="0" max="200"><span>mg/L</span></label>
+                </div>
+                <div class="form-grid" style="margin-top:9px">
+                  <label class="field">活动性出血<select id="dicBleed"><option value="0">否</option><option value="1" selected>是</option></select></label>
+                  <label class="field">疑似胎盘早剥<select id="dicAbruption"><option value="0">否</option><option value="1" selected>是</option></select></label>
+                  <label class="field">休克 / 循环不稳定<select id="dicShock"><option value="0" selected>否</option><option value="1">是</option></select></label>
+                  <label class="field">感染 / 脓毒症<select id="dicSepsis"><option value="0" selected>否</option><option value="1">是</option></select></label>
+                </div>
+                <div class="form-actions"><button class="btn small" onclick="resetDic()">恢复演示值</button><button class="btn primary small" onclick="runDic()">更新风险</button></div>
+              </div>
+            </div>
+            <div class="card">
+              <div class="card-head"><div><div class="card-title">DIC 风险结果</div><div class="card-sub">模型辅助风险分层</div></div><span class="chip violet" id="dicRiskChip">高风险</span></div>
+              <div class="card-body">
+                <div class="result-hero" style="background:linear-gradient(145deg,#fbfaff,#f3effa);border-color:#ddd4ec">
+                  <div class="result-status">当前风险概率 <span class="chip violet">持续监测</span></div>
+                  <div class="risk-ring" id="dicRing" style="background:conic-gradient(#75639a 0 58%,#e3deec 58% 100%)"><div class="risk-ring-content"><strong id="dicRiskValue">58%</strong><span id="dicRiskLabel">高风险</span></div></div>
+                  <div class="result-title" id="dicMainFinding">凝血激活伴纤溶亢进</div>
+                  <div class="result-note" id="dicRecommendation">建议结合出血表现，动态复查血小板、PT/APTT、纤维蛋白原及 D-二聚体。</div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="three-col" style="margin-top:12px">
+            <div class="card"><div class="card-head"><div><div class="card-title">风险组成</div><div class="card-sub">当前输入对应的演示贡献</div></div></div><div class="card-body score-grid">
+              <div class="score-item"><span>血小板下降</span><strong>显著贡献</strong></div><div class="score-item"><span>D-二聚体 / FDP</span><strong>纤溶亢进</strong></div>
+              <div class="score-item"><span>凝血时间延长</span><strong>PT / APTT ↑</strong></div><div class="score-item"><span>临床状态</span><strong>出血 + 早剥疑诊</strong></div>
+            </div></div>
+            <div class="card"><div class="card-head"><div><div class="card-title">24 小时风险趋势</div><div class="card-sub">演示趋势，非实时数据</div></div></div><div class="card-body">
+              <svg class="timeline-svg" viewBox="0 0 420 150" aria-label="DIC风险趋势">
+                <defs><linearGradient id="riskFill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8c77ad" stop-opacity=".34"/><stop offset="1" stop-color="#8c77ad" stop-opacity="0"/></linearGradient></defs>
+                <g stroke="#e4ecea"><line x1="35" y1="30" x2="395" y2="30"/><line x1="35" y1="70" x2="395" y2="70"/><line x1="35" y1="110" x2="395" y2="110"/></g>
+                <path d="M35 93 L105 82 L175 67 L245 60 L315 52 L385 42 L385 120 L35 120Z" fill="url(#riskFill)"/>
+                <polyline points="35,93 105,82 175,67 245,60 315,52 385,42" fill="none" stroke="#75639a" stroke-width="3"/>
+                <g fill="#fff" stroke="#75639a" stroke-width="2.5"><circle cx="35" cy="93" r="4"/><circle cx="105" cy="82" r="4"/><circle cx="175" cy="67" r="4"/><circle cx="245" cy="60" r="4"/><circle cx="315" cy="52" r="4"/><circle cx="385" cy="42" r="4"/></g>
+                <g fill="#7b8e92" font-size="10"><text x="23" y="140">-24h</text><text x="93" y="140">-18h</text><text x="165" y="140">-12h</text><text x="237" y="140">-6h</text><text x="315" y="140">当前</text><text x="365" y="140">预测+6h</text></g>
+              </svg>
+            </div></div>
+            <div class="card"><div class="card-head"><div><div class="card-title">监测建议</div><div class="card-sub">需临床团队确认</div></div></div><div class="card-body evidence-list">
+              <div class="evidence-row warn"><div class="evidence-main"><strong>复测频率</strong>建议至少每 6 小时复查关键凝血与血小板指标。</div><span class="chip amber">6h</span></div>
+              <div class="evidence-row warn"><div class="evidence-main"><strong>临床联动</strong>同步评估阴道出血、血压、胎盘早剥及器官功能。</div><span class="chip red">优先</span></div>
+              <div class="evidence-row"><div class="evidence-main"><strong>模型边界</strong>风险结果不能替代 DIC 正式诊断标准与急诊处置。</div><span class="chip blue">提示</span></div>
+            </div></div>
+          </div>
+        </section>
+      </main>
+    </section>
+  </div>
+
+  <div class="report-modal" id="reportModal" onclick="if(event.target===this)closeReport()">
+    <div class="report-dialog">
+      <div class="report-head"><div><h2 id="reportTitle">辅助分析报告</h2><p id="reportSub">妊娠期检验检测智能分析系统 · 演示报告</p></div><button class="icon-btn" onclick="closeReport()" aria-label="关闭报告"><svg class="icon"><use href="#i-x"></use></svg></button></div>
+      <div class="report-body" id="reportBody"></div>
+      <div class="report-foot"><button class="btn" onclick="closeReport()">关闭</button><button class="btn primary" onclick="window.print()">打印预览</button></div>
+    </div>
+  </div>
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const meta={
+      dashboard:['检验检测工作台','检验检测工作台'],
+      dc:['质控和检验数据生成','质控和检验数据生成'],
+      lab:['检验报告审核及发布','检验报告审核及发布'],
+      gdm:['个性化分析与报告','GDM 亚型孕早期预测'],
+      hellp:['个性化分析与报告','HELLP 综合征实验室诊断'],
+      dic:['个性化分析与报告','HELLP 并发症 DIC 风险评估']
+    };
+    function showView(name){
+      document.querySelectorAll('.view').forEach(view=>view.classList.toggle('active',view.id==='view-'+name));
+      const activeGroup={gdm:'personal',hellp:'personal',dic:'personal'}[name];
+      document.querySelectorAll('.nav-item[data-view]').forEach(button=>button.classList.toggle('active',button.dataset.view===name||Boolean(activeGroup&&button.dataset.group===activeGroup)));
+      const info=meta[name]||meta.dashboard;
+      document.getElementById('crumb').textContent=info[0];
+      document.title=info[1]+'｜妊娠期检验检测智能分析系统';
+      document.querySelector('.main').scrollTop=0;
+      toggleSidebar(false);
+    }
+    document.querySelectorAll('.nav-item[data-view]').forEach(button=>button.addEventListener('click',()=>showView(button.dataset.view)));
+    function toggleSidebar(force){
+      const sidebar=document.getElementById('sidebar');
+      if(typeof force==='boolean')sidebar.classList.toggle('open',force);
+      else sidebar.classList.toggle('open');
+    }
+    function toast(message){
+      const node=document.getElementById('toast');
+      node.textContent=message;node.classList.add('show');
+      clearTimeout(window.toastTimer);
+      window.toastTimer=setTimeout(()=>node.classList.remove('show'),2200);
+    }
+    function clamp(value,min,max){return Math.min(max,Math.max(min,value))}
+    function setRiskRing(id,value){const ring=document.getElementById(id);ring.style.background=`conic-gradient(var(--teal2) 0 ${value}%,#dfeae7 ${value}% 100%)`}
+    function runGdm(){
+      const fpg=Number(document.getElementById('gdmFpg').value);
+      const tg=Number(document.getElementById('gdmTg').value);
+      const bmi=Number(document.getElementById('gdmBmi').value);
+      const hdl=Number(document.getElementById('gdmHdl').value);
+      const history=Number(document.getElementById('gdmHistory').value);
+      const pcos=Number(document.getElementById('gdmPcos').value);
+      const score=(bmi-22)*2.6+(tg-1.7)*12+(fpg-4.4)*30+Math.max(0,1.3-hdl)*24+history*12+pcos*5;
+      const risk=Math.round(clamp(13+score,12,94));
+      let p1=Math.round(clamp(48+(bmi-23)*2+(tg-1.7)*4+history*7,18,78));
+      let p2=Math.round(clamp(28+(tg-1.7)*3+(fpg-4.4)*7,10,60));
+      let p3=Math.max(5,100-p1-p2);
+      const total=p1+p2+p3;p1=Math.round(p1*100/total);p2=Math.round(p2*100/total);p3=100-p1-p2;
+      const type=p1>=p2&&p1>=p3?'胰岛素抵抗主导型':p2>=p3?'糖脂代谢混合型':'β细胞功能不足型';
+      const level=risk>=70?'高风险':risk>=45?'中风险':'低风险';
+      document.getElementById('gdmRiskValue').textContent=risk+'%';
+      document.getElementById('gdmRiskChip').textContent=level;
+      document.getElementById('gdmRiskChip').className='chip '+(risk>=70?'red':risk>=45?'amber':'green');
+      setRiskRing('gdmRing',risk);
+      document.getElementById('gdmMainType').textContent=type;
+      ['1','2','3'].forEach((n,i)=>{const p=[p1,p2,p3][i];document.getElementById('gdmBar'+n).style.width=p+'%';document.getElementById('gdmPct'+n).textContent=p+'%'});
+      toast('演示模型已完成重新预测');
+    }
+    function resetGdm(){
+      document.getElementById('gdmFpg').value='5.1';document.getElementById('gdmTg').value='2.4';document.getElementById('gdmBmi').value='26.8';document.getElementById('gdmHdl').value='1.08';document.getElementById('gdmHistory').value='1';document.getElementById('gdmPcos').value='0';runGdm();
+    }
+    function runHellp(){
+      const plt=Number(document.getElementById('hellpPlt').value);
+      const ast=Number(document.getElementById('hellpAst').value);
+      const alt=Number(document.getElementById('hellpAlt').value);
+      const ldh=Number(document.getElementById('hellpLdh').value);
+      const bili=Number(document.getElementById('hellpBili').value);
+      const hapto=Number(document.getElementById('hellpHapto').value);
+      const lowPlt=plt<100, highLiver=ast>=70||alt>=70, hemolysis=ldh>=600||bili>=20||hapto<0.3;
+      const core=[lowPlt,highLiver,hemolysis].filter(Boolean).length;
+      const label=core===3?'完全型表现':core===2?'部分型表现':'未满足实验室组合';
+      document.getElementById('hellpStatus').textContent=label;
+      document.getElementById('hellpStatus').className='chip '+(core===3?'red':core===2?'amber':'green');
+      document.getElementById('hellpCore').textContent=core+' / 3';
+      document.getElementById('hellpHemolysis').textContent=hemolysis?'强支持':'证据不足';
+      document.getElementById('hellpDiagnosis').textContent=core>=2?'HELLP 综合征实验室诊断支持':'暂未形成 HELLP 实验室证据链';
+      document.getElementById('hellpRule').textContent=core===3?'溶血、肝酶升高、低血小板三项核心证据同时存在。':core===2?'当前满足两项核心证据，需结合临床进一步确认。':'当前核心证据不足，建议结合临床与复查结果。';
+      document.getElementById('hellpEvidencePltText').textContent=`PLT ${plt} ×10⁹/L；${lowPlt?'低于':'不低于'}演示阈值。`;
+      document.getElementById('hellpEvidenceLiverText').textContent=`AST ${ast} U/L、ALT ${alt} U/L；${highLiver?'高于':'未达到'}演示阈值。`;
+      document.getElementById('hellpEvidenceHemoText').textContent=`LDH ${ldh} U/L、总胆红素 ${bili} μmol/L、触珠蛋白 ${hapto} g/L；${hemolysis?'存在':'未发现明确'}溶血证据。`;
+      toast('已完成实验室证据重新判读');
+    }
+    function resetHellp(){
+      document.getElementById('hellpPlt').value='82';document.getElementById('hellpAst').value='112';document.getElementById('hellpAlt').value='78';document.getElementById('hellpLdh').value='620';document.getElementById('hellpBili').value='42';document.getElementById('hellpHapto').value='0.22';runHellp();
+    }
+    function runDic(){
+      const plt=Number(document.getElementById('dicPlt').value),pt=Number(document.getElementById('dicPt').value),aptt=Number(document.getElementById('dicAptt').value),fib=Number(document.getElementById('dicFib').value),dd=Number(document.getElementById('dicDdimer').value),fdp=Number(document.getElementById('dicFdp').value);
+      const clinical=Number(document.getElementById('dicBleed').value)+Number(document.getElementById('dicAbruption').value)+Number(document.getElementById('dicShock').value)+Number(document.getElementById('dicSepsis').value);
+      let score=-10;
+      if(plt<100)score+=16;if(plt<50)score+=12;
+      if(pt>15)score+=8;if(pt>20)score+=7;
+      if(aptt>40)score+=8;if(fib<1.5)score+=12;
+      if(dd>5)score+=9;if(fdp>20)score+=7;
+      score+=clinical*4;
+      const risk=Math.round(clamp(score,12,94));
+      const level=risk>=55?'高风险':risk>=35?'中风险':'低风险';
+      document.getElementById('dicRiskValue').textContent=risk+'%';
+      document.getElementById('dicRiskLabel').textContent=level;
+      document.getElementById('dicRiskChip').textContent=level;
+      document.getElementById('dicRiskChip').className='chip '+(risk>=55?'red':risk>=35?'amber':'green');
+      const ring=document.getElementById('dicRing');ring.style.background=`conic-gradient(#75639a 0 ${risk}%,#e3deec ${risk}% 100%)`;
+      document.getElementById('dicMainFinding').textContent=risk>=55?'高度提示凝血激活与纤溶亢进':risk>=35?'存在凝血及纤溶异常信号':'当前 DIC 风险信号较低';
+      document.getElementById('dicRecommendation').textContent=risk>=55?'建议启动高频动态监测，并由临床团队评估急诊处置与病因控制。':'建议按临床流程继续监测关键指标并结合症状变化。';
+      toast('DIC 演示风险已更新');
+    }
+    function resetDic(){
+      const values={dicPlt:'82',dicPt:'17.8',dicAptt:'48',dicFib:'1.3',dicDdimer:'8.6',dicFdp:'32',dicBleed:'1',dicAbruption:'1',dicShock:'0',dicSepsis:'0'};
+      Object.entries(values).forEach(([id,value])=>document.getElementById(id).value=value);runDic();
+    }
+    const reports={
+      gdm:{title:'GDM 亚型孕早期预测辅助报告',html:`<h3>分析对象</h3><p>周*琪，孕 12+2 周，门诊，检测编号 GDM-2026-0018（虚构演示病例）。</p><h3>模型输出</h3><p>综合风险为 <strong>高风险</strong>，主要亚型为 <strong>胰岛素抵抗主导型</strong>。输入指标包括空腹血糖、甘油三酯、BMI、HDL-C、既往风险史和多囊卵巢综合征信息。</p><h3>主要依据</h3><p>空腹血糖 5.1 mmol/L，甘油三酯 2.4 mmol/L，BMI 26.8，并存在既往 GDM / 巨大儿风险史。</p><h3>辅助建议</h3><p>建议结合孕周与院内规范完成 OGTT，并持续记录体重、血脂和家庭血糖监测信息。</p><h3>模型边界</h3><p>本报告为演示模型输出，未经真实世界临床验证，不构成 GDM 诊断、治疗或用药建议。</p>`},
+      hellp:{title:'HELLP 综合征实验室诊断辅助报告',html:`<h3>分析对象</h3><p>孙*芳，孕 33+4 周，急诊留观，检测编号 HELLP-2026-0009（虚构演示病例）。</p><h3>实验室判读</h3><p>当前符合低血小板、肝酶升高及溶血相关证据，模型提示 <strong>HELLP 综合征实验室诊断支持</strong>。</p><h3>核心结果</h3><p>PLT 82 ×10⁹/L；AST 112 U/L；ALT 78 U/L；LDH 620 U/L；总胆红素 42 μmol/L；触珠蛋白 0.22 g/L。</p><h3>临床提示</h3><p>建议尽快由产科、检验科及相关团队结合症状、血压、器官功能和动态趋势完成临床复核。</p><h3>模型边界</h3><p>本系统不替代 HELLP 综合征正式诊断标准，也不提供治疗决策。</p>`},
+      dic:{title:'HELLP 并发症 DIC 风险辅助报告',html:`<h3>分析对象</h3><p>孙*芳，HELLP 留观患者（虚构演示病例）。</p><h3>风险输出</h3><p>DIC 风险为 <strong>高风险</strong>，主要依据包括血小板降低、凝血时间延长、纤维蛋白原下降、D-二聚体及 FDP 升高。</p><h3>临床输入</h3><p>活动性出血和疑似胎盘早剥被纳入模型风险判断；未记录休克或脓毒症。</p><h3>监测建议</h3><p>建议结合临床情况至少每 6 小时动态复查血小板和凝血指标，并持续评估出血、胎盘早剥和器官功能。</p><h3>模型边界</h3><p>风险预测不能替代 DIC 正式诊断和急诊处置流程。</p>`}
+    };
+    function openReport(kind){
+      const report=reports[kind];if(!report)return;
+      document.getElementById('reportTitle').textContent=report.title;
+      document.getElementById('reportSub').textContent='妊娠期检验检测智能分析系统 · 虚构演示报告 · '+new Date().toLocaleDateString('zh-CN');
+      document.getElementById('reportBody').innerHTML=report.html;
+      document.getElementById('reportModal').classList.add('show');
+    }
+    function openQueue(title,items){
+      document.getElementById('reportTitle').textContent=title;
+      document.getElementById('reportSub').textContent='当前模块演示队列 · '+new Date().toLocaleDateString('zh-CN');
+      document.getElementById('reportBody').innerHTML=`<h3>${title}</h3><div class="evidence-list">${items.map((item,index)=>`<div class="evidence-row"><div class="evidence-main"><strong>${String(index+1).padStart(2,'0')}</strong>${item}</div><span class="chip teal">演示</span></div>`).join('')}</div><h3>说明</h3><p>当前队列用于展示页面信息层级与交互方式，未连接真实 LIS、检验设备、报告平台或患者数据。</p>`;
+      document.getElementById('reportModal').classList.add('show');
+    }
+    function closeReport(){document.getElementById('reportModal').classList.remove('show')}
+    document.addEventListener('keydown',event=>{if(event.key==='Escape'){closeReport();toggleSidebar(false)}});
+    document.getElementById('globalSearch').addEventListener('keydown',event=>{
+      if(event.key==='Enter'){
+        const value=event.target.value.trim();
+        if(value)toast('演示检索：'+value);
+      }
+    });
+    runGdm();runHellp();runDic();
+  </script>
+</body>
+</html>
